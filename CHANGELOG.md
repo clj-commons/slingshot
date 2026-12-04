@@ -1,6 +1,6 @@
 ## CHANGES
 
-* v0.14.24 in progress
+* v0.14.25 in progress
   * add `bb test --clj` option to test against a specific version.
   * update dev/test deps.
 
