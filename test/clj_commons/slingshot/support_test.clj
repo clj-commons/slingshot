@@ -47,10 +47,15 @@
 (defn stack-trace-fn []
   (stack-trace))
 
+(def bb? (System/getProperty "babashka.version"))
+(defmacro if-bb [then else]
+  (if bb? then else))
+
 (deftest test-stack-trace
   (let [{:keys [methodName className]} (-> (stack-trace-fn) first bean)]
     (is (re-find #"^invoke" methodName))
-    (is (re-find #"stack_trace(_fn)?$" className))))
+    (is (re-find (if-bb #"java.lang.reflect.Method" #"stack_trace(_fn)?$")
+                 className))))
 
 (deftest test-resolve-local
   (let [a 4]

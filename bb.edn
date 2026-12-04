@@ -15,8 +15,14 @@
             :exec-fn build/run-tests
             :exec-args {:all-versions true}}
 
+  test:bb {:doc "Run the test suite via Babashka."
+           :extra-paths ["src" "test"]
+           :extra-deps  {io.github.cognitect-labs/test-runner
+                         {:git/tag "v0.5.1" :git/sha "dfb30dd"}}
+           :exec-fn cognitect.test-runner.api/test}
+
   ci {:doc "Run the CI pipeline of tests and build the JAR."
-      :depends [test:all]
+      :depends [test:bb test:all]
       :exec-fn build/jar}
 
   ci:deploy {:doc "Deploy the JAR we just built to Clojars."
