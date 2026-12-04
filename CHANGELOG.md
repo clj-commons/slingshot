@@ -1,5 +1,9 @@
 ## CHANGES
 
+* v0.14.24 in progress
+  * add `bb test --clj` option to test against a specific version.
+  * update dev/test deps.
+
 * v0.14.24 -- 2026-11-25
   * address [clj-commons/slingshot#10](https://github.com/clj-commons/slingshot/issues/10) by modernizing the Babashka/build setup, and switching to MAJOR.MINOR.RELEASES going forward, via PR [#11](https://github.com/clj-commons/slingshot/pull/11).
   * address [clj-commons/slingshot#8](https://github.com/clj-commons/slingshot/issues/8) by removing outdated status note.
