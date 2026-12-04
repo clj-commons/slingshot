@@ -18,13 +18,6 @@
 (def exception-1 (Exception. "exceptional"))
 (def exception-record-1 (exception-record. 6 1000 "pdf failure"))
 
-(def bb? (System/getProperty "babashka.version"))
-(defmacro if-bb [then else]
-  (if bb? then else))
-
-(defn- get-message [t]
-  (if-bb (ex-message t) (.getMessage ^Throwable t)))
-
 (defn mult-func [x y]
   (let [a 7 b 11]
     (if (= x 3)
@@ -255,7 +248,7 @@
          (throw+ :a "msg: %s" %)))
       (is false)
       (catch Exception s
-        (is (= "msg: :a" (get-message s)))
+        (is (= "msg: :a" (.getMessage s)))
         (is (= e (.getCause s)))))))
 
 (deftest test-eval-object-once
@@ -320,8 +313,8 @@
                      (throw (RuntimeException. "wrapper-1" e))))
                  (catch Object _
                    &throw-context))]
-    (is (= "wrapper-0" (get-message ^Throwable (:wrapper context))))
-    (is (= "wrapper-1" (get-message ^Throwable (:throwable context))))))
+    (is (= "wrapper-0" (.getMessage ^Throwable (:wrapper context))))
+    (is (= "wrapper-1" (.getMessage ^Throwable (:throwable context))))))
 
 (deftest test-inline-predicate
   (is (= :not-caught (try+
@@ -400,7 +393,7 @@
   (try+
    nil
    (catch Exception e
-     (get-message e))))
+     (.getMessage e))))
 
 (deftest test-ex-info-compatibility
   (let [data {:type :fail :reason :not-found}
@@ -526,6 +519,10 @@
         (is (= result24 [exp fmt-msg]))
         (is (= result25 [exp fmt2-msg]))))))
 
+(def bb? (System/getProperty "babashka.version"))
+(defmacro if-bb [then else]
+  (if bb? then else))
+
 (deftest test-catch-exception
   (testing "throw+ Exception"
     (let [caught (atom false)]
@@ -533,14 +530,14 @@
        (throw+ (Exception. "test-exception"))
        (catch Exception e
          (reset! caught true)
-         (is (= "test-exception" (get-message e)))))
+         (is (= "test-exception" (.getMessage e)))))
       (is @caught "exception was not caught?"))
     (let [caught (atom false)]
       (try+
        (throw+ (Exception. "test-exception"))
        (catch Object e
          (reset! caught true)
-         (is (= "test-exception" (get-message e)))))
+         (is (= "test-exception" (if-bb (ex-message e) (.getMessage e))))))
       (is @caught "exception was not caught?")))
   (testing "throw Exception"
     (let [caught (atom false)]
@@ -548,14 +545,14 @@
        (throw (Exception. "test-exception"))
        (catch Exception e
          (reset! caught true)
-         (is (= "test-exception" (get-message e)))))
+         (is (= "test-exception" (.getMessage e)))))
       (is @caught "exception was not caught?"))
     (let [caught (atom false)]
       (try+
        (throw (Exception. "test-exception"))
        (catch Object e
          (reset! caught true)
-         (is (= "test-exception" (get-message e)))))
+         (is (= "test-exception" (if-bb (ex-message e) (.getMessage e))))))
       (is @caught "exception was not caught?")))
   (testing "throw data"
     (let [caught (atom false)]
