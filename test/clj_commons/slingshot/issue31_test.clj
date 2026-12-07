@@ -6,8 +6,8 @@
 (defn stacktrace-depth
   ([t] (stacktrace-depth 1 t))
   ([i ^Throwable t]
-   (if (.getCause t)
-     (recur (inc i) (.getCause t))
+   (if (ex-cause t)
+     (recur (inc i) (ex-cause t))
      i)))
 
 (defn stacking-up []
@@ -31,7 +31,7 @@
               (:message &throw-context))))
    (catch (constantly true) {:as err-ctx}
      [(stacktrace-depth (:throwable &throw-context))
-      (.getMessage (:throwable &throw-context))
+      (ex-message (:throwable &throw-context))
       err-ctx])))
 
 (comment

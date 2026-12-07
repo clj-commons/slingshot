@@ -123,8 +123,8 @@
 
     - for Throwable objects:
       :object       the object;
-      :message      the message, from .getMessage;
-      :cause        the cause, from .getCause;
+      :message      the message, from ex-message;
+      :cause        the cause, from ex-cause;
       :stack-trace  the stack trace, from .getStackTrace;
       :throwable    the object;
 

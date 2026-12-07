@@ -98,8 +98,8 @@ Enhanced throw and catch for Clojure
     for Throwable caught objects:
 
         :object       the caught object;
-        :message      the message, from .getMessage;
-        :cause        the cause, from .getCause;
+        :message      the message, from ex-message;
+        :cause        the cause, from ex-cause;
         :stack-trace  the stack trace, from .getStackTrace;
         :throwable    the caught object;
 

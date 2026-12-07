@@ -248,8 +248,8 @@
          (throw+ :a "msg: %s" %)))
       (is false)
       (catch Exception s
-        (is (= "msg: :a" (.getMessage s)))
-        (is (= e (.getCause s)))))))
+        (is (= "msg: :a" (ex-message s)))
+        (is (= e (ex-cause s)))))))
 
 (deftest test-eval-object-once
   (let [bumps (atom 0)
@@ -313,8 +313,8 @@
                      (throw (RuntimeException. "wrapper-1" e))))
                  (catch Object _
                    &throw-context))]
-    (is (= "wrapper-0" (.getMessage ^Throwable (:wrapper context))))
-    (is (= "wrapper-1" (.getMessage ^Throwable (:throwable context))))))
+    (is (= "wrapper-0" (ex-message ^Throwable (:wrapper context))))
+    (is (= "wrapper-1" (ex-message ^Throwable (:throwable context))))))
 
 (deftest test-inline-predicate
   (is (= :not-caught (try+
@@ -393,7 +393,7 @@
   (try+
    nil
    (catch Exception e
-     (.getMessage e))))
+     (ex-message e))))
 
 (deftest test-ex-info-compatibility
   (let [data {:type :fail :reason :not-found}
@@ -526,14 +526,14 @@
        (throw+ (Exception. "test-exception"))
        (catch Exception e
          (reset! caught true)
-         (is (= "test-exception" (.getMessage e)))))
+         (is (= "test-exception" (ex-message e)))))
       (is @caught "exception was not caught?"))
     (let [caught (atom false)]
       (try+
        (throw+ (Exception. "test-exception"))
        (catch Object e
          (reset! caught true)
-         (is (= "test-exception" (.getMessage e)))))
+         (is (= "test-exception" (ex-message e)))))
       (is @caught "exception was not caught?")))
   (testing "throw Exception"
     (let [caught (atom false)]
@@ -541,14 +541,14 @@
        (throw (Exception. "test-exception"))
        (catch Exception e
          (reset! caught true)
-         (is (= "test-exception" (.getMessage e)))))
+         (is (= "test-exception" (ex-message e)))))
       (is @caught "exception was not caught?"))
     (let [caught (atom false)]
       (try+
        (throw (Exception. "test-exception"))
        (catch Object e
          (reset! caught true)
-         (is (= "test-exception" (.getMessage e)))))
+         (is (= "test-exception" (ex-message e)))))
       (is @caught "exception was not caught?")))
   (testing "throw data"
     (let [caught (atom false)]
