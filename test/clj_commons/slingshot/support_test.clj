@@ -70,9 +70,9 @@
         tstack-trace (stack-trace)
         tdata {:object tobject}
         tcontext (assoc tdata
-                   :message tmessage
-                   :cause tcause
-                   :stack-trace tstack-trace)
+                        :message tmessage
+                        :cause tcause
+                        :stack-trace tstack-trace)
         tthrowable (wrap tcontext)
         {:keys [message cause data stackTrace]} (bean tthrowable)]
     (is (ex-data tthrowable))
