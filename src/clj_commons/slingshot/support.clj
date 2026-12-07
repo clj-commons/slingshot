@@ -36,7 +36,7 @@
   [{:keys [object message cause stack-trace]}]
   (let [data (if (map? object) object ^::wrapper? {:object object})]
     (doto ^Throwable (ex-info message data cause)
-          (.setStackTrace stack-trace))))
+      (.setStackTrace stack-trace))))
 
 (defn unwrap
   "If t is a context wrapper or other IExceptionInfo, returns the
@@ -45,8 +45,8 @@
   [^Throwable t]
   (when-let [data (ex-data t)]
     (assoc (make-context t)
-      :object (if (::wrapper? (meta data)) (:object data) data)
-      :wrapper t)))
+           :object (if (::wrapper? (meta data)) (:object data) data)
+           :wrapper t)))
 
 (defn unwrap-all
   "Searches Throwable t and its cause chain for a context wrapper or
@@ -86,12 +86,12 @@
   is invalid"
   [body]
   (letfn
-      [(item-type [item]
-         ({'catch :catch-clause 'else :else-clause 'finally :finally-clause}
-          (and (seq? item) (first item))
-          :expression))
-       (match-or-defer [s type]
-         (if (-> s ffirst item-type (= type)) s (cons nil s)))]
+   [(item-type [item]
+      ({'catch :catch-clause 'else :else-clause 'finally :finally-clause}
+       (and (seq? item) (first item))
+       :expression))
+    (match-or-defer [s type]
+      (if (-> s ffirst item-type (= type)) s (cons nil s)))]
     (let [groups (partition-by item-type body)
           [e & groups] (match-or-defer groups :expression)
           [c & groups] (match-or-defer groups :catch-clause)
@@ -132,41 +132,41 @@
   matches."
   [catch-clauses throw-sym threw?-sym]
   (letfn
-      [(class-selector? [selector]
-         (when (symbol? selector)
-           (let [resolved (resolve selector)]
-             (when (class? resolved)
-               resolved))))
-       (cond-test [selector]
-         (letfn
-             [(key-values []
-                (and (vector? selector)
-                     (if (even? (count selector))
-                       (if (= 2 (count selector))
-                         `(= (get ~'% ~(first selector)) ~(second selector))
-                         `(and ~@(for [[key val] (partition 2 selector)]
-                                   `(= (get ~'% ~key) ~val))))
-                       (throw-arg "key-values selector: %s does not match: %s"
-                                  (pr-str selector) "[key val & kvs]"))))
-              (selector-form []
-                (and (seq? selector) (appears-within? '% selector)
-                     selector))
-              (predicate []
-                `(~selector ~'%))]
-           `(let [~'% (:object ~'&throw-context)]
-              ~(or (key-values) (selector-form) (predicate)))))
-       (cond-expression [k binding-form expressions]
-         `(let [~binding-form (~k ~'&throw-context)]
-            ~@expressions))
-       (transform [[_ selector binding-form & expressions]]
-         (if-let [class-selector (class-selector? selector)]
-           [`(instance? ~class-selector (:object ~'&throw-context))
-            (cond-expression :object (with-meta binding-form {:tag selector}) expressions)]
-           [(cond-test selector) (cond-expression :object binding-form expressions)]))
-       (transform-wrapper [[_ selector binding-form & expressions]]
-         (when-let [class-selector (class-selector? selector)]
-           [`(and *catch-wrapper* (instance? ~class-selector (:wrapper ~'&throw-context)))
-            (cond-expression :wrapper (with-meta binding-form {:tag selector}) expressions)]))]
+   [(class-selector? [selector]
+      (when (symbol? selector)
+        (let [resolved (resolve selector)]
+          (when (class? resolved)
+            resolved))))
+    (cond-test [selector]
+      (letfn
+       [(key-values []
+          (and (vector? selector)
+               (if (even? (count selector))
+                 (if (= 2 (count selector))
+                   `(= (get ~'% ~(first selector)) ~(second selector))
+                   `(and ~@(for [[key val] (partition 2 selector)]
+                             `(= (get ~'% ~key) ~val))))
+                 (throw-arg "key-values selector: %s does not match: %s"
+                            (pr-str selector) "[key val & kvs]"))))
+        (selector-form []
+          (and (seq? selector) (appears-within? '% selector)
+               selector))
+        (predicate []
+          `(~selector ~'%))]
+        `(let [~'% (:object ~'&throw-context)]
+           ~(or (key-values) (selector-form) (predicate)))))
+    (cond-expression [k binding-form expressions]
+      `(let [~binding-form (~k ~'&throw-context)]
+         ~@expressions))
+    (transform [[_ selector binding-form & expressions]]
+      (if-let [class-selector (class-selector? selector)]
+        [`(instance? ~class-selector (:object ~'&throw-context))
+         (cond-expression :object (with-meta binding-form {:tag selector}) expressions)]
+        [(cond-test selector) (cond-expression :object binding-form expressions)]))
+    (transform-wrapper [[_ selector binding-form & expressions]]
+      (when-let [class-selector (class-selector? selector)]
+        [`(and *catch-wrapper* (instance? ~class-selector (:wrapper ~'&throw-context)))
+         (cond-expression :wrapper (with-meta binding-form {:tag selector}) expressions)]))]
     (list
      `(catch Throwable ~'&throw-context
         (reset! ~threw?-sym true)
@@ -212,19 +212,19 @@
   "Returns the current stack trace beginning at the caller's frame"
   []
   (let [trace (.getStackTrace (Thread/currentThread))
-       len (alength trace)
-       limit (min (dec len) 4)
-       offset (loop [offset 0]
-                (if (> offset limit)
-                  0
-                  (let [^StackTraceElement element (aget trace offset)
-                        class-name (.getClassName element)]
-                    (if (or (= class-name "java.lang.Thread")
-                            (= class-name "slingshot.support$stack_trace"))
-                      (recur (inc offset))
-                      offset))))]
-   (java.util.Arrays/copyOfRange ^"[Ljava.lang.StackTraceElement;" trace
-                                 ^int offset len)))
+        len (alength trace)
+        limit (min (dec len) 4)
+        offset (loop [offset 0]
+                 (if (> offset limit)
+                   0
+                   (let [^StackTraceElement element (aget trace offset)
+                         class-name (.getClassName element)]
+                     (if (or (= class-name "java.lang.Thread")
+                             (= class-name "slingshot.support$stack_trace"))
+                       (recur (inc offset))
+                       offset))))]
+    (java.util.Arrays/copyOfRange ^"[Ljava.lang.StackTraceElement;" trace
+                                  ^int offset len)))
 
 (defn parse-throw+
   "Returns a vector containing the message and cause that result from
