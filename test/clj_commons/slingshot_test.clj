@@ -519,10 +519,6 @@
         (is (= result24 [exp fmt-msg]))
         (is (= result25 [exp fmt2-msg]))))))
 
-(def bb? (System/getProperty "babashka.version"))
-(defmacro if-bb [then else]
-  (if bb? then else))
-
 (deftest test-catch-exception
   (testing "throw+ Exception"
     (let [caught (atom false)]
@@ -537,7 +533,7 @@
        (throw+ (Exception. "test-exception"))
        (catch Object e
          (reset! caught true)
-         (is (= "test-exception" (if-bb (ex-message e) (.getMessage e))))))
+         (is (= "test-exception" (.getMessage e)))))
       (is @caught "exception was not caught?")))
   (testing "throw Exception"
     (let [caught (atom false)]
@@ -552,7 +548,7 @@
        (throw (Exception. "test-exception"))
        (catch Object e
          (reset! caught true)
-         (is (= "test-exception" (if-bb (ex-message e) (.getMessage e))))))
+         (is (= "test-exception" (.getMessage e)))))
       (is @caught "exception was not caught?")))
   (testing "throw data"
     (let [caught (atom false)]

@@ -1,7 +1,7 @@
 ## CHANGES
 
 * v0.14.25 in progress
-  * officially support Babashka!
+  * officially support Babashka (v1.13.231 or later).
   * add `bb test --clj` option to test against a specific version.
   * update dev/test deps.
 
