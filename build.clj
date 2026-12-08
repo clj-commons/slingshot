@@ -64,8 +64,8 @@
 
 (defn- get-versions [opts]
   (if (:all-versions opts)
-    ["1.8" "1.9" "1.10" "1.11" "1.12" "1.13"]
-    [(str "1." (:clj opts "8"))]))
+    ["1.10" "1.11" "1.12" "1.13"]
+    [(str "1." (:clj opts "10"))]))
 
 (defn run-tests "Run tests for the specified Clojure versions."
   {:org.babashka/cli {:spec {:all-versions {:coerce :boolean}

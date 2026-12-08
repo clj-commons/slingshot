@@ -24,7 +24,7 @@
 (defn make-context
   "Makes a throw context from a throwable or explicit arguments"
   ([^Throwable t]
-   (make-context t (.getMessage t) (.getCause t) (.getStackTrace t)))
+   (make-context t (ex-message t) (ex-cause t) (.getStackTrace t)))
   ([object message cause stack-trace]
    {:object object
     :message message
@@ -55,7 +55,7 @@
   returns nil."
   [^Throwable t]
   (or (unwrap t)
-      (when-let [cause (.getCause t)]
+      (when-let [cause (ex-cause t)]
         (recur cause))))
 
 (defn get-throwable

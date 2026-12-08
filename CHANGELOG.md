@@ -1,6 +1,7 @@
 ## CHANGES
 
-* v0.14.25 in progress
+* v0.15.25 in progress
+  * drop support for Clojure 1.8 and 1.9.
   * officially support Babashka (v1.13.231 or later).
   * add `bb test --clj` option to test against a specific version.
   * update dev/test deps.
